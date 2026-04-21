@@ -1,0 +1,142 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "02ccce33-8d21-4c4f-acbc-8ad3293f1943",
+      "name": "Telegram Trigger",
+      "webhookId": "e53efa30-1822-4908-9032-70156097215a",
+      "credentials": {
+        "telegramApi": {
+          "id": "m53S3zJXfvBUayiI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  // 1. Lấy nội dung lời nhắn (caption) từ Telegram. Nếu không nhắn gì sẽ đặt tên là 'anh_ket_qua'\n  let caption = item.json.message.caption || \"anh_ket_qua\";\n\n  // 2. Xử lý chuỗi: Bỏ dấu tiếng Việt, xóa ký tự đặc biệt, thay khoảng trắng bằng dấu gạch ngang\n  let fileName = caption\n    .normalize(\"NFD\")               // Tách dấu ra khỏi chữ cái (ví dụ: á -> a + ´)\n    .replace(/[\\u0300-\\u036f]/g, \"\") // Xóa các dấu vừa tách\n    .replace(/[^\\w\\s]/gi, '')        // Xóa sạch ký tự đặc biệt như !@#$%\n    .trim()                          // Xóa khoảng trắng thừa ở 2 đầu\n    .replace(/\\s+/g, '-')            // Thay khoảng trắng ở giữa bằng dấu \"-\"\n    .toLowerCase();                  // Chuyển tất cả thành chữ thường\n\n  // 3. Thêm đuôi .png và gán vào một biến mới tên là fileName\n  item.json.fileName = fileName + \".png\";\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "ccd2c996-a610-45ce-96f9-28d9ebeb835b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.photo[1].file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "44a41676-6ba9-4580-980f-60e6cb98ebce",
+      "name": "Get a file",
+      "webhookId": "3aba3a1f-8936-41f1-a818-373ba71062c7",
+      "credentials": {
+        "telegramApi": {
+          "id": "m53S3zJXfvBUayiI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Code in JavaScript').item.json.message.caption }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        624,
+        0
+      ],
+      "id": "b80b59e4-8c38-4c1f-9525-2d133d6068e5",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "MfSisXARCyirM73E",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e105348b-0f2b-40c9-803a-f0c08bd9f570",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1abffaccd4b504f3499420d234cad9c622549d2370f5942db649a5d108c39ae2"
+  },
+  "id": "GenXWbc3LxG09cA4",
+  "tags": []
+}
